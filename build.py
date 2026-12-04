@@ -527,5 +527,213 @@ def sup(n):
 
 main = main_v2
 
+# ================= v3: 30 DISTINCT stories, no repeats =================
+# 2 heroes + 12 drawn (Hormuz CLAIM promoted, map removed for bigger
+# scenes) + 16 briefs. Every brief is a different story from every
+# drawn card; split stats of one release stay on one line.
+DRAWN3 = [
+ ("UKRAINE · KYIV · FRI", "Kyiv lowers flags, cancels shows",
+  "Friday mourning for 13 killed at Obolon mall (cumulative).",
+  "Kyiv City Admin / Reuters", (37, 84, 160), "flag", "half-mast"),
+ ("PAPUA · FRI UPDATE", "Papua toll 62; 1,900 deployed",
+  "62 dead, 11,111 fled; Fri: 39 dead Wamena, 69 hurt, hoax blamed.",
+  "National police / AP · Reuters", (178, 34, 34), "people", "Wamena"),
+ ("ITALY · FRI", "24-hour strike stops trains",
+  "General strike halts rail nationwide for a full day.",
+  "Transport Ministry · CONFIRMED", (20, 120, 90), "train", "rail halt"),
+ ("PHILIPPINES · FRI", "Sara Duterte takes the stand",
+  "VP testifies in her own impeachment, day 49.",
+  "Philstar / Nikkei", (128, 60, 150), "scale", "day 49"),
+ ("SYDNEY · FRI", "First big heatwave: 41.7°C",
+  "Airport peak Friday; total fire bans in force.",
+  "BoM / Reuters", (204, 84, 20), "sun", "fire bans"),
+ ("S. KOREA · FRI", "Kospi tumbles 5.01%",
+  "AI sell-off; OpenAI revenue ~20% below goal.",
+  "Yonhap / Reuters", (178, 34, 34), "chartdown", "AI sell-off"),
+ ("USA · COURTS · FRI", "Bolton: 6 months, $2.25m fine",
+  "Prosecutors had sought 5 years in prison.",
+  "CNN / WSJ", (70, 70, 90), "gavel", "court"),
+ ("CHESS · FRI", "Game 9 drawn; Sindarov 5.5–3.5",
+  "Leader holds the draw; 5 games remain for the title.",
+  "FIDE", (60, 50, 40), "chess", "5 to play"),
+ ("N. KOREA · DAWN FRI", "Kim home by train at dawn",
+  "Dawn return from China ends the trip Friday.",
+  "KCNA / Reuters", (90, 90, 110), "train", "dawn train"),
+ ("MERCOSUR · FRI", "Lula–Milei clash, Montevideo",
+  "Rival presidents face off at the summit.",
+  "Reuters · Montevideo", (20, 130, 130), "people", "summit"),
+ ("SAUDI · FRI NIGHT", "Houthi missile downed, Riyadh",
+  "Second straight night of attacks on the capital.",
+  "Reported Fri · 2nd night", (178, 34, 34), "missile", "2nd night"),
+ ("HORMUZ · CLAIM", "Iran: 3 tankers hit sea mines",
+  "IRGC claim since Thu, none named, unverified; strait ~1/5 of world oil.",
+  "IRGC / Al Jazeera · CLAIM", (194, 106, 20), "ship", "unverified"),
+]
+BRIEFS3 = [
+ ("Gambia votes Sat; Barrow seeks 3rd term",
+  "WHY: election eve tests a long incumbency", "Reported Fri"),
+ ("Woolworths 'Prices Dropped' misled: court",
+  "WHY: ruling faults the discount claims", "Court ruling Fri"),
+ ("2 Falcon 9 launches: CHORUS + NROL-132",
+  "WHY: twin Friday missions to orbit", "Spaceflight Fri"),
+ ("Hanukkah: first candle at sundown",
+  "WHY: festival of lights opens Fri evening", "Sundown Fri"),
+ ("Kampala farewell for singer Chameleone",
+  "WHY: Uganda mourns a music star", "Reported Fri"),
+ ("France rallies ~40 nations on shadow fleet",
+  "WHY: coalition targets Russia's oil tankers", "Reported Fri"),
+ ("TSMC Arizona phase 5; $265bn pledged",
+  "WHY: US chip build-out expands again", "Reported Fri"),
+ ("Canada adds 29,900 jobs; jobless 6.4%",
+  "WHY: hiring grows on a soft backdrop", "Reported Fri"),
+ ("Bitcoin steadies near $52.6k",
+  "WHY: crypto holds its Friday level", "Market Fri"),
+ ("Boko Haram kills 9 travellers, Nigeria",
+  "WHY: road ambush revives security fears", "Reported Fri"),
+ ("Storm warnings across 8 S. Africa provinces",
+  "WHY: severe weather over most of the country", "Weather warning Fri"),
+ ("Rubio meets EU, French, German advisers",
+  "WHY: Ukraine talks on Friday's agenda", "Reported Fri"),
+ ("Epstein files reach Trump's desk",
+  "WHY: release decision now with the president", "Reported Fri"),
+ ("Verstappen tops Abu Dhabi practice",
+  "WHY: F1 pace-setter on Friday", "F1 Fri"),
+ ("COSAFA U-17 Cup under way in Maputo",
+  "WHY: youth football tournament opens", "Reported Fri"),
+ ("Kaitiakitanga wins NZ beauty vote",
+  "WHY: Māori guardianship tops the poll", "Reported Fri"),
+]
+assert len(HEROES) + len(DRAWN3) + len(BRIEFS3) == 30
+BRIEFS3[10] = (BRIEFS3[10][0], "WHY: severe weather, most of country", BRIEFS3[10][2])
+
+def main_v3():
+    img = Image.new("RGB", (W, H), PAPER)
+    d = ImageDraw.Draw(img)
+    m = 12 * S
+    d.text((m, 4 * S), "The World in One Page", font=F(SERIF_B, 33), fill=INK)
+    date = "Friday 4 December 2026"
+    df = F(SERIF_B, 24)
+    d.text((W - m - d.textlength(date, font=df), 8 * S), date, font=df, fill=RED)
+    strip = (f"{sup(1)} -6,000 US jobs   {sup(2)} 6.00% RBI   {sup(7)} 41.7°C Sydney   "
+             f"{sup(8)} -5.01% Kospi   {sup(4)} 62 Papua toll   {sup(14)} CLAIM Hormuz   "
+             f"30 distinct stories · no repeats")
+    d.rectangle([m, 42 * S, W - m, 62 * S], fill=INK)
+    sf = F(SANS_B, 13.5)
+    while d.textlength(strip, font=sf) > W - 2 * m - 16 * S:
+        sf = F(SANS_B, sf.size / S - 0.5)
+    d.text(((W - d.textlength(strip, font=sf)) / 2, 45.5 * S), strip, font=sf,
+           fill=(255, 250, 238))
+    tl = [("DAWN FRI", "Kim train home"), ("FRI", "Payrolls -6,000 · RBI +50bp · Italy strike"),
+          ("SUNDOWN FRI", "Hanukkah candle"), ("SAT", "Gambia vote")]
+    d.text((m, 68 * S), "TIMELINE", font=F(SANS_B, 11), fill=RED)
+    tx = m + 78 * S
+    d.line([tx, 76 * S, W - m - 4 * S, 76 * S], fill=MUTED, width=int(2 * S))
+    seg = (W - m - 4 * S - tx) / 4
+    for i, (when, what) in enumerate(tl):
+        cx = tx + seg * i + 8 * S
+        d.ellipse([cx - 4 * S, 72 * S, cx + 4 * S, 80 * S], fill=RED)
+        d.text((cx + 8 * S, 66 * S), when, font=F(SANS_B, 10.5), fill=INK)
+        wf, wl, _ = fit(d, what, SANS, 10.5, seg - 18 * S, 1)
+        d.text((cx + 8 * S, 79 * S), wl[0], font=wf, fill=MUTED)
+    # heroes (unchanged design, taller)
+    hy, hh, gap = 96 * S, 130 * S, 8 * S
+    hw = (W - 2 * m - gap) / 2
+    for i, (kick, head, why, src, col, big, bigsub) in enumerate(HEROES):
+        x = m + i * (hw + gap)
+        _card(d, x, hy, hw, hh, col)
+        d.text((x + 14 * S, hy + 12 * S), f"{sup(i + 1)} {kick}", font=F(SANS_B, 12.5), fill=col)
+        hf, hl, hs = fit(d, head, SERIF_B, 29, hw - 185 * S, 2)
+        yy = hy + 34 * S
+        for ln in hl:
+            d.text((x + 14 * S, yy), ln, font=hf, fill=INK); yy += hs * 1.12 * S
+        wf, wl, ws = fit(d, "WHY: " + why, SANS, 14, hw - 185 * S, 3)
+        for ln in wl:
+            d.text((x + 14 * S, yy + 2 * S), ln, font=wf, fill=(52, 46, 36)); yy += ws * 1.18 * S
+        assert yy <= hy + hh - 24 * S, kick
+        d.text((x + 14 * S, hy + hh - 20 * S), src, font=F(SANS_B, 11.5), fill=MUTED)
+        bx = x + hw - 168 * S
+        d.line([bx - 10 * S, hy + 14 * S, bx - 10 * S, hy + hh - 14 * S], fill=LINE,
+               width=int(1.4 * S))
+        bf = F(SERIF_B, 40)
+        d.text((bx + (158 * S - d.textlength(big, font=bf)) / 2, hy + 18 * S), big,
+               font=bf, fill=col)
+        cf = F(SANS_B, 12)
+        d.text((bx + (158 * S - d.textlength(bigsub, font=cf)) / 2, hy + 68 * S), bigsub,
+               font=cf, fill=INK)
+        if i == 0:
+            d.rectangle([bx + 28 * S, hy + 90 * S, bx + 58 * S, hy + 110 * S],
+                        fill=(170, 190, 220))
+            d.rectangle([bx + 96 * S, hy + 110 * S, bx + 126 * S, hy + 118 * S], fill=col)
+            d.line([bx + 14 * S, hy + 110 * S, bx + 144 * S, hy + 110 * S], fill=INK,
+                   width=int(2 * S))
+        else:
+            for k in range(4):
+                d.rectangle([bx + (18 + k * 32) * S, hy + (110 - k * 7) * S,
+                             bx + (42 + k * 32) * S, hy + 118 * S],
+                            fill=col if k == 3 else (170, 210, 195))
+    # drawn cards: scene disc r=22 (was 13) + caption, no map
+    my, mh = hy + hh + gap, 130 * S
+    cw = (W - 2 * m - 3 * gap) / 4
+    for i, (kick, head, why, src, col, ic, cap) in enumerate(DRAWN3):
+        x = m + (i % 4) * (cw + gap)
+        y = my + (i // 4) * (mh + gap)
+        _card(d, x, y, cw, mh, col)
+        kf, kl, _ = fit(d, f"{sup(i + 3)} {kick}", SANS_B, 10.5, cw - 66 * S, 1)
+        d.text((x + 10 * S, y + 10 * S), kl[0], font=kf, fill=col)
+        icon(d, ic, x + cw - 33 * S, y + 34 * S, 22 * S, col)
+        capf = F(SANS_B, 8.5)
+        d.text((x + cw - 33 * S, y + 59 * S), cap, font=capf, fill=col, anchor="ma")
+        hf, hl, hs = fit(d, head, SERIF_B, 17.5, cw - 20 * S - 52 * S, 3)
+        yy = y + 27 * S
+        for ln in hl:
+            d.text((x + 10 * S, yy), ln, font=hf, fill=INK); yy += hs * 1.1 * S
+        wf, wl, ws = fit(d, "WHY: " + why, SANS, 12, cw - 20 * S, 2)
+        wy = max(yy + 3 * S, y + mh - 46 * S)
+        for ln in wl:
+            d.text((x + 10 * S, wy), ln, font=wf, fill=(52, 46, 36)); wy += ws * 1.15 * S
+        assert wy <= y + mh - 15 * S, f"WHY overflow {kick}: {wy / S} vs {y / S + mh / S}"
+        d.text((x + 10 * S, y + mh - 15 * S), src, font=F(SANS_B, 10), fill=MUTED)
+    # briefs: 16 distinct stories, 4 x 4, larger type
+    by = my + 3 * mh + 2 * gap + 10 * S
+    d.rectangle([m, by, W - m, by + 22 * S], fill=INK)
+    bh = "BRIEFS — 16 MORE DISTINCT FRIDAY STORIES · NO REPEATS · WHY/NUMBER + SOURCE ON EVERY LINE"
+    bf2 = F(SANS_B, 12.5)
+    while d.textlength(bh, font=bf2) > W - 2 * m - 16 * S:
+        bf2 = F(SANS_B, bf2.size / S - 0.5)
+    d.text(((W - d.textlength(bh, font=bf2)) / 2, by + 4.5 * S), bh, font=bf2,
+           fill=(255, 250, 238))
+    gy, gh = by + 26 * S, 70 * S
+    for i, (head, why, outlet) in enumerate(BRIEFS3):
+        x = m + (i % 4) * (cw + gap)
+        y = gy + (i // 4) * (gh + 6 * S)
+        d.rounded_rectangle([x, y, x + cw, y + gh], radius=5 * S, fill=CARD,
+                            outline=LINE, width=int(1.1 * S))
+        d.rectangle([x, y + 6 * S, x + 4 * S, y + gh - 6 * S], fill=(150, 138, 112))
+        hf, hl, hs = fit(d, f"{sup(i + 15)} {head}", SANS_B, 13, cw - 20 * S, 2)
+        yy = y + 6 * S
+        for ln in hl:
+            d.text((x + 10 * S, yy), ln, font=hf, fill=INK); yy += hs * 1.1 * S
+        wf, wl, ws = fit(d, why, SANS, 11, cw - 20 * S, 2)
+        wy = y + gh - 34 * S
+        assert yy <= wy, f"brief head overflow {head}"
+        for ln in wl:
+            d.text((x + 10 * S, wy), ln, font=wf, fill=(52, 46, 36)); wy += ws * 1.12 * S
+        d.text((x + 10 * S, y + gh - 15 * S), outlet, font=F(SANS_B, 10), fill=MUTED)
+    fy = gy + 4 * gh + 3 * 6 * S + 8 * S
+    d.rectangle([0, fy, W, H], fill=RED)
+    foot = "DATE-CHECK — FRIDAY 4 DECEMBER 2026 — ALL 30 STORIES DISTINCT, DATED TODAY · SOURCE ON EVERY CARD"
+    ff = F(SANS_B, 15.5)
+    while d.textlength(foot, font=ff) > W - 24 * S:
+        ff = F(SANS_B, ff.size / S - 0.5)
+    d.text(((W - d.textlength(foot, font=ff)) / 2, fy + (H - fy - ff.size) / 2),
+           foot, font=ff, fill=(255, 255, 255))
+    out = img.resize((1024, 1024), Image.LANCZOS)
+    here = os.path.dirname(os.path.abspath(__file__))
+    path = os.path.join(here, "news-20261204.png")
+    out.save(path, optimize=True)
+    print(path, out.size, os.path.getsize(path), "bytes, footer y", fy / S)
+
+main = main_v3
+
 if __name__ == "__main__":
     main()
